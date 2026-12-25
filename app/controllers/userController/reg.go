@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strings"
 	"wejh-go/app/apiException"
+	"wejh-go/app/models"
 	"wejh-go/app/services/sessionServices"
 	"wejh-go/app/services/themeServices"
 	"wejh-go/app/services/userServices"
@@ -12,6 +13,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 )
+
+func isValidStudentUserType(userType uint) bool {
+	return userType == uint(models.Undergraduate) || userType == uint(models.Postgraduate)
+}
 
 type createStudentUserForm struct {
 	Username     string `json:"username"  binding:"required"`
@@ -36,6 +41,10 @@ func BindOrCreateStudentUserFromWechat(c *gin.Context) {
 	err := c.ShouldBindJSON(&postForm)
 	if err != nil {
 		apiException.AbortWithException(c, apiException.ParamError, err)
+		return
+	}
+	if !isValidStudentUserType(postForm.Type) {
+		apiException.AbortWithException(c, apiException.ParamError, nil)
 		return
 	}
 
@@ -80,6 +89,10 @@ func CreateStudentUser(c *gin.Context) {
 	errBind := c.ShouldBindJSON(&postForm)
 	if errBind != nil {
 		apiException.AbortWithException(c, apiException.ParamError, errBind)
+		return
+	}
+	if !isValidStudentUserType(postForm.Type) {
+		apiException.AbortWithException(c, apiException.ParamError, nil)
 		return
 	}
 	postForm.StudentID = strings.ToUpper(postForm.StudentID)

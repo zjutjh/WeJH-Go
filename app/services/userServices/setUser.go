@@ -1,6 +1,7 @@
 package userServices
 
 import (
+	"strconv"
 	"time"
 	"wejh-go/app/apiException"
 	"wejh-go/app/models"
@@ -11,7 +12,7 @@ import (
 
 func SetZFPassword(user *models.User, password, api string) error {
 	user.ZFPassword = password
-	_, err := funnelServices.BindPassword(user, string(rune(time.Now().Year())), "3", api, funnelApi.ZF)
+	_, err := funnelServices.BindPassword(user, strconv.Itoa(time.Now().Year()), "3", api, funnelApi.ZF)
 	if err != nil {
 		return err
 	}
@@ -22,7 +23,7 @@ func SetZFPassword(user *models.User, password, api string) error {
 
 func SetOauthPassword(user *models.User, password, api string) error {
 	user.OauthPassword = password
-	_, err := funnelServices.BindPassword(user, string(rune(time.Now().Year())), "3", api, funnelApi.Oauth)
+	_, err := funnelServices.BindPassword(user, strconv.Itoa(time.Now().Year()), "3", api, funnelApi.Oauth)
 	if err != nil {
 		return err
 	}
