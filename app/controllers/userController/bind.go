@@ -128,9 +128,7 @@ func LoginYxy(c *gin.Context) {
 		return
 	}
 	userServices.SetDeviceID(user, deviceId)
-	userServices.DecryptUserKeyInfo(user)
 	userServices.SetYxyUid(user, info.UID)
-	userServices.DecryptUserKeyInfo(user)
 	userServices.SetPhoneNum(user, postForm.PhoneNum)
 	utils.JsonSuccessResponse(c, nil)
 }
