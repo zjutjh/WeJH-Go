@@ -40,6 +40,13 @@ func DecryptUserKeyInfo(user *models.User) {
 	}
 }
 
+func encryptUserField(plain, salt string) string {
+	if plain == "" {
+		return ""
+	}
+	return utils.AesEncrypt(plain+salt, config.GetEncryptKey())
+}
+
 func EncryptUserKeyInfo(user *models.User) {
 	key := config.GetEncryptKey()
 	if user.ZFPassword != "" {

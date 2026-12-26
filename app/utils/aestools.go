@@ -35,6 +35,13 @@ func AesEncrypt(orig string, key string) string {
 }
 
 func AesDecrypt(cryted string, key string) string {
+	k := []byte(key)
+
+	// 分组秘钥
+	block, err := aes.NewCipher(k)
+	if err != nil {
+		panic(fmt.Sprintf("key 长度必须 16/24/32长度: %s", err.Error()))
+	}
 	if cryted == "" {
 		return ""
 	}
@@ -42,13 +49,6 @@ func AesDecrypt(cryted string, key string) string {
 	//不要使用StdEncoding  放在url参数中回导致错误
 	crytedByte, err := base64.RawURLEncoding.DecodeString(cryted)
 	if err != nil || len(crytedByte) == 0 {
-		return ""
-	}
-	k := []byte(key)
-
-	// 分组秘钥
-	block, err := aes.NewCipher(k)
-	if err != nil {
 		return ""
 	}
 	// 获取秘钥块的长度

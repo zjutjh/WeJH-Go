@@ -16,9 +16,8 @@ func SetZFPassword(user *models.User, password, api string) error {
 	if err != nil {
 		return err
 	}
-	EncryptUserKeyInfo(user)
-	database.DB.Save(user)
-	return nil
+	encrypted := encryptUserField(password, user.JHPassword)
+	return database.DB.Model(user).Select("ZFPassword").Updates(&models.User{ZFPassword: encrypted}).Error
 }
 
 func SetOauthPassword(user *models.User, password, api string) error {
@@ -27,27 +26,24 @@ func SetOauthPassword(user *models.User, password, api string) error {
 	if err != nil {
 		return err
 	}
-	EncryptUserKeyInfo(user)
-	database.DB.Save(user)
-	return nil
+	encrypted := encryptUserField(password, user.JHPassword)
+	return database.DB.Model(user).Select("OauthPassword").Updates(&models.User{OauthPassword: encrypted}).Error
 }
 
 func SetPhoneNum(user *models.User, phoneNum string) {
 	user.PhoneNum = phoneNum
-	EncryptUserKeyInfo(user)
-	database.DB.Save(user)
+	encrypted := encryptUserField(phoneNum, user.JHPassword)
+	database.DB.Model(user).Select("PhoneNum").Updates(&models.User{PhoneNum: encrypted})
 }
 
 func SetYxyUid(user *models.User, yxyUid string) {
 	user.YxyUid = yxyUid
-	EncryptUserKeyInfo(user)
-	database.DB.Save(user)
+	database.DB.Model(user).Select("YxyUid").Updates(&models.User{YxyUid: yxyUid})
 }
 
 func SetDeviceID(user *models.User, deviceID string) {
 	user.DeviceID = deviceID
-	EncryptUserKeyInfo(user)
-	database.DB.Save(user)
+	database.DB.Model(user).Select("DeviceID").Updates(&models.User{DeviceID: deviceID})
 }
 
 func DelPassword(err error, user *models.User, passwordType string) {
@@ -55,12 +51,13 @@ func DelPassword(err error, user *models.User, passwordType string) {
 		switch passwordType {
 		case "ZF":
 			user.ZFPassword = ""
+			database.DB.Model(user).Select("ZFPassword").Updates(&models.User{ZFPassword: ""})
 		case "OAUTH":
 			user.OauthPassword = ""
+			database.DB.Model(user).Select("OauthPassword").Updates(&models.User{OauthPassword: ""})
 		case "Library":
 			user.LibPassword = ""
+			database.DB.Model(user).Select("LibPassword").Updates(&models.User{LibPassword: ""})
 		}
-		EncryptUserKeyInfo(user)
-		database.DB.Save(user)
 	}
 }
