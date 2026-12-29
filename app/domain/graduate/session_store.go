@@ -2,9 +2,9 @@ package graduate
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"time"
+	"wejh-go/app/utils/cache"
 
 	"github.com/go-redis/redis/v8"
 )
@@ -28,43 +28,41 @@ func SessionKey(userID int) string {
 	return fmt.Sprintf("%s%d", SessionKeyPrefix, userID)
 }
 
-// RedisSessionStore 是基于 go-redis/v8 的 FunnelSessionStore 适配器。
+// RedisSessionStore 是基于通用 cache.StringStore 的 FunnelSessionStore 适配器。
 type RedisSessionStore struct {
-	client redis.Cmdable
+	store cache.StringStore
 }
 
-// NewRedisSessionStore 创建 Redis 会话存储适配器。
+// NewRedisSessionStore 创建基于 Redis 的研究生会话缓存适配器。
 func NewRedisSessionStore(client redis.Cmdable) *RedisSessionStore {
-	return &RedisSessionStore{client: client}
+	return NewSessionStore(cache.NewRedisCache(client, DefaultSessionTTL))
+}
+
+// NewSessionStore 使用任意通用 cache.StringStore 创建研究生会话缓存适配器。
+func NewSessionStore(store cache.StringStore) *RedisSessionStore {
+	return &RedisSessionStore{store: store}
 }
 
 func (s *RedisSessionStore) Get(ctx context.Context, userID int) (string, error) {
-	if s == nil || s.client == nil {
+	if s == nil || s.store == nil {
 		return "", nil
 	}
-	val, err := s.client.Get(ctx, SessionKey(userID)).Result()
-	if errors.Is(err, redis.Nil) {
-		return "", nil
-	}
-	if err != nil {
-		return "", err
-	}
-	return val, nil
+	return s.store.Get(ctx, SessionKey(userID))
 }
 
 func (s *RedisSessionStore) Set(ctx context.Context, userID int, sessionID string, ttl time.Duration) error {
-	if s == nil || s.client == nil {
+	if s == nil || s.store == nil {
 		return nil
 	}
 	if ttl <= 0 {
 		ttl = DefaultSessionTTL
 	}
-	return s.client.Set(ctx, SessionKey(userID), sessionID, ttl).Err()
+	return s.store.Set(ctx, SessionKey(userID), sessionID, ttl)
 }
 
 func (s *RedisSessionStore) Delete(ctx context.Context, userID int) error {
-	if s == nil || s.client == nil {
+	if s == nil || s.store == nil {
 		return nil
 	}
-	return s.client.Del(ctx, SessionKey(userID)).Err()
+	return s.store.Delete(ctx, SessionKey(userID))
 }
